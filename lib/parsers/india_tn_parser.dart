@@ -85,16 +85,16 @@ class IndiaTNParser extends BaseLicenseParser {
 
     final patterns = [
       // PRIORITY 1: Anywhere "DL" appears with TN nearby (within 150 chars)
+      // Also handles concatenated cases like "DL NoTN58Z20210001242"
       RegExp(
-        r'(?:DL|D[LI1])[^\n]{0,150}?(TN\s?\d{2}\s?\d{11})',
+        r'(?:DL|D[LI1])[^\n]{0,150}?(TN\s?[A-Z0-9]{2}\s?[A-Z0-9]{11})',
         caseSensitive: false,
       ),
       // PRIORITY 2: Just find TN number directly (most reliable)
-      RegExp(r'(TN\s?\d{2}\s?\d{11})'),
-      RegExp(r'(TN[\s-:.]*\d{2}[\s-:.]*\d{11})'),
+      RegExp(r'(TN\s?[A-Z0-9]{2}\s?[A-Z0-9]{11})'),
+      RegExp(r'(TN[\s-:.]*[A-Z0-9]{2}[\s-:.]*[A-Z0-9]{11})'),
       // PRIORITY 3: TN with character confusions
-      RegExp(r'(T[N|I]\s?\d{2}\s?\d{11})', caseSensitive: false),
-      RegExp(r'(TN[O0]\d{1,2}\s?\d{11})', caseSensitive: false),
+      RegExp(r'(T[N|I]\s?[A-Z0-9]{2}\s?[A-Z0-9]{11})', caseSensitive: false),
     ];
 
     // Try both text versions
@@ -115,6 +115,10 @@ class IndiaTNParser extends BaseLicenseParser {
           cleaned = cleaned
               .replaceAll(RegExp(r'[OoØ]', caseSensitive: false), '0')
               .replaceAll(RegExp(r'[I|l]', caseSensitive: false), '1')
+              .replaceAll(
+                RegExp(r'[Z]', caseSensitive: false),
+                '2',
+              ) // Z often confused with 2
               .replaceAll(RegExp(r'[^TN0-9\s]'), '')
               .replaceAll(RegExp(r'\s+'), '')
               .toUpperCase()
