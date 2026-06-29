@@ -76,6 +76,13 @@ class ParsedLicense {
 
   /// Get country display name
   String get countryName {
+    // Handle actual country text (e.g., "UNION OF INDIA", "INDIA")
+    final upperCountry = country.toUpperCase();
+    if (upperCountry.contains('INDIA')) {
+      return '🇮🇳 India';
+    }
+
+    // Handle country codes
     switch (country) {
       case 'MY':
         return '🇲🇾 Malaysia';
@@ -86,7 +93,7 @@ class ParsedLicense {
       case 'IN_TN':
         return '🇮🇳 Tamil Nadu, India';
       default:
-        return 'Unknown';
+        return country;
     }
   }
 

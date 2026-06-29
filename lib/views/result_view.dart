@@ -160,24 +160,58 @@ class ResultView extends StatelessWidget {
             ),
             const Divider(height: 24),
 
+            // === CRITICAL FIELDS (Always show for Indian licenses) ===
+            // Country (for Indian licenses)
+            if (license.country == 'IN_TN' ||
+                license.country.toUpperCase().contains('INDIA'))
+              _buildDataRow('Country', license.country, isHighlight: true),
+
             // Name
             if (license.fullName != null)
-              _buildDataRow('Full Name', license.fullName!),
+              _buildDataRow('Full Name', license.fullName!, isHighlight: true),
 
             // License/DL Number
             if (license.licenseNumber != null)
               _buildDataRow(
-                license.country == 'IN_TN' ? 'DL Number' : 'License Number',
+                license.country == 'IN_TN' || license.country.contains('INDIA')
+                    ? 'DL Number'
+                    : 'License Number',
                 license.licenseNumber!,
+                isHighlight: true,
+              ),
+
+            // Date of Birth
+            if (license.dateOfBirth != null)
+              _buildDataRow(
+                'Date of Birth',
+                license.dateOfBirth!,
+                isHighlight: true,
+              ),
+
+            // Expiry Date
+            if (license.expiryDate != null)
+              _buildDataRow(
+                'Date of Expiry',
+                license.expiryDate!,
+                isExpired: license.isExpired,
+                isHighlight: true,
+              ),
+
+            // === OPTIONAL FIELDS (Additional information) ===
+            // Divider for optional fields
+            if (license.fatherName != null ||
+                license.issueDate != null ||
+                license.bloodGroup != null ||
+                license.address != null ||
+                license.identityNumber != null)
+              const Padding(
+                padding: EdgeInsets.symmetric(vertical: 8),
+                child: Divider(),
               ),
 
             // Identity Number (Malaysia)
             if (license.identityNumber != null)
               _buildDataRow('IC Number', license.identityNumber!),
-
-            // Date of Birth
-            if (license.dateOfBirth != null)
-              _buildDataRow('Date of Birth', license.dateOfBirth!),
 
             // Father Name (India)
             if (license.fatherName != null)
@@ -186,14 +220,6 @@ class ResultView extends StatelessWidget {
             // Issue Date
             if (license.issueDate != null)
               _buildDataRow('Issue Date', license.issueDate!),
-
-            // Expiry Date
-            if (license.expiryDate != null)
-              _buildDataRow(
-                'Expiry Date',
-                license.expiryDate!,
-                isExpired: license.isExpired,
-              ),
 
             // Provisional To (WA)
             if (license.provisionalTo != null)
@@ -229,6 +255,7 @@ class ResultView extends StatelessWidget {
     String value, {
     bool isExpired = false,
     bool isMultiline = false,
+    bool isHighlight = false,
   }) {
     return Padding(
       padding: const EdgeInsets.only(bottom: 16),
@@ -237,10 +264,10 @@ class ResultView extends StatelessWidget {
         children: [
           Text(
             label,
-            style: const TextStyle(
-              fontSize: 12,
-              color: Colors.grey,
-              fontWeight: FontWeight.w500,
+            style: TextStyle(
+              fontSize: isHighlight ? 13 : 12,
+              color: isHighlight ? Colors.blue.shade700 : Colors.grey,
+              fontWeight: isHighlight ? FontWeight.w600 : FontWeight.w500,
             ),
           ),
           const SizedBox(height: 4),
@@ -250,8 +277,8 @@ class ResultView extends StatelessWidget {
                 child: Text(
                   value,
                   style: TextStyle(
-                    fontSize: 16,
-                    fontWeight: FontWeight.w500,
+                    fontSize: isHighlight ? 17 : 16,
+                    fontWeight: isHighlight ? FontWeight.w600 : FontWeight.w500,
                     color: isExpired ? Colors.red : Colors.black87,
                   ),
                 ),
